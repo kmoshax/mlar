@@ -6,7 +6,7 @@ let strokes = [], current = null, finger = null;
 let classes = [], emoji = {}, target = 'cat';
 let busy = false, pending = null, lastAsk = 0;
 
-const worker = window.QD ? window.QD.worker() : new Worker('model.js');
+const worker = window.QD ? window.QD.worker() : new Worker('worker.js', { type: 'module' });
 const icon = name => emoji[name] || '·';
 const ink = () => getComputedStyle(document.documentElement).getPropertyValue('--ink');
 
@@ -111,7 +111,6 @@ worker.onmessage = ({ data }) => {
     if (strokes.length) show(data.p, data.preview, data.res);
     if (pending !== null) { const both = pending; pending = null; ask(both); }
   }
-  if (data.type === 'selftest') window.selftest = data.result;
 };
 
 function show(p, preview, res) {

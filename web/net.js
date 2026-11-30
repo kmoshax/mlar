@@ -1,25 +1,32 @@
-// Runs in a Web Worker: strokes -> the same 2-channel image the model was trained on -> CNN -> probabilities.
-let layers, classes, input;
+// Strokes -> the same 2-channel image the model was trained on -> CNN -> probabilities. Plain JS, no libraries.
 
-const fromBase64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
-
-async function load() {
-  const meta = self.QD_META || await (await fetch('model/meta.json')).json();
-  const buf = self.QD_W ? fromBase64(self.QD_W) : await (await fetch('model/weights.bin')).arrayBuffer();
+export function createModel(meta, buf) {
+  const { classes, input } = meta;
   const weights = (L, k) => {
     const q = new Int8Array(buf, L.q, L.cout * k), s = new Float32Array(buf, L.s, L.cout);
     return Float32Array.from(q, (v, i) => v * s[Math.floor(i / k)]);
   };
-  const conv = L => ({ ...L, w: weights(L, L.cin * 9), b: new Float32Array(buf, L.b, L.cout) });
-  layers = meta.layers.map(L =>
-    L.type === 'conv' ? conv(L) :
-    L.type === 'res' ? { ...L, convs: L.convs.map(conv) } :
+  const convLayer = L => ({ ...L, w: weights(L, L.cin * 9), b: new Float32Array(buf, L.b, L.cout) });
+  const layers = meta.layers.map(L =>
+    L.type === 'conv' ? convLayer(L) :
+    L.type === 'res' ? { ...L, convs: L.convs.map(convLayer) } :
     L.type === 'linear' ? { ...L, w: weights(L, L.cin) } : L);
-  ({ classes, input } = meta);
+  const net = { input, layers };
+  return {
+    classes,
+    res: input.res,
+    render: (strokes, flip = false) => render(strokes, flip, input),
+    // averaging with the mirrored drawing (it was trained with random flips) is a little more accurate
+    predict(strokes, both = false) {
+      const p = forward(render(strokes, false, input), net);
+      if (both) forward(render(strokes, true, input), net).forEach((v, i) => { p[i] = (p[i] + v) / 2; });
+      return p;
+    },
+  };
 }
 
 // The dataset's "simplified" format: scale to 0..255, resample every 1px, Ramer–Douglas–Peucker with ε = 2.
-function simplify(strokes) {
+export function simplify(strokes) {
   const all = strokes.flat();
   const x0 = Math.min(...all.map(p => p[0])), y0 = Math.min(...all.map(p => p[1]));
   const s = 255 / Math.max(Math.max(...all.map(p => p[0])) - x0, Math.max(...all.map(p => p[1])) - y0, 1);
@@ -44,7 +51,7 @@ function rdp(p, eps) {
 }
 
 // Same as render() in train/render.py.
-function render(strokes, flip) {
+function render(strokes, flip, input) {
   const R = input.res, pts = [], ends = [];
   for (const st of strokes) st.forEach((p, i) => { pts.push(flip ? [255 - p[0], p[1]] : p); ends.push(i === st.length - 1); });
   const n = pts.length, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -113,7 +120,7 @@ function conv(x, H, W, L) {
   return [out, h, w];
 }
 
-function forward(x) {
+function forward(x, { input, layers }) {
   let H = input.res, W = input.res, C = input.channels;
   for (const L of layers) {
     if (L.type === 'conv') { [x, H, W] = conv(x, H, W, L); C = L.cout; }
@@ -138,25 +145,3 @@ function forward(x) {
   }
   return x;
 }
-
-// Averaging with the mirrored drawing (it was trained with random flips) is a little more accurate.
-function predict(strokes, both) {
-  const p = forward(render(strokes, false));
-  if (both) forward(render(strokes, true)).forEach((v, i) => { p[i] = (p[i] + v) / 2; });
-  return p;
-}
-
-const ready = load().then(() => postMessage({ type: 'ready', classes }), e => postMessage({ type: 'error', message: e.message }));
-
-onmessage = async ({ data }) => {
-  await ready;
-  if (data.type === 'predict') {
-    const strokes = simplify(data.strokes), p = predict(strokes, data.both);
-    postMessage({ type: 'probs', p, preview: render(strokes, false).slice(0, input.res ** 2), res: input.res });
-  }
-  if (data.type === 'selftest') {
-    const t = await (await fetch('model/test.json')).json();
-    const same = t.strokes.filter((s, i) => { const p = forward(render(s, false)); return p.indexOf(Math.max(...p)) === t.top[i]; }).length;
-    postMessage({ type: 'selftest', result: `${same}/${t.strokes.length} match PyTorch` });
-  }
-};

@@ -6,7 +6,8 @@ classes it is, while you draw. It all runs in the browser: no server, no librari
 ```
 web/              the app (static files)
   index.html, app.js    page and drawing
-  model.js              Web Worker: strokes -> image -> CNN, in plain JS
+  net.js                strokes -> image -> CNN, in plain JS (net.test.js checks it against PyTorch)
+  worker.js             runs net.js off the main thread
   emoji.json            one emoji per class
   model/                meta.json (layers, classes, input) + weights.bin (int8) + test.json
 train/            PyTorch, any CUDA GPU (Colab T4 works)
@@ -15,15 +16,20 @@ train/            PyTorch, any CUDA GPU (Colab T4 works)
   model.py              the network and the Muon optimizer
   train.py              training with a wall-clock budget
   export.py             checkpoint -> web/model/
-tools/
-  build_single.py       web/ as one offline HTML file: dist/quickdraw.html
-  serve.sh              serve web/ on the LAN, port 8000
+tools/            bun scripts, see package.json
+  serve.js              serve web/ on the LAN, port 8000
+  build.js              web/ as one minified, offline HTML file: dist/quickdraw.html
 ```
 
 ## Run
 
-Put `web/` on any static host (GitHub Pages, Netlify, Cloudflare Pages) or run `tools/serve.sh`.
-It needs http(s) because the model runs in a Web Worker; for a file you can double-click, use `python tools/build_single.py`.
+```bash
+bun run serve    # http://localhost:8000 and a link for phones on the same Wi-Fi
+bun run test     # the JS model must give PyTorch's answers on web/model/test.json
+bun run build    # dist/quickdraw.html: one file, works offline by double-click
+```
+
+`web/` also works as is on any static host (GitHub Pages, Netlify, Cloudflare Pages).
 
 To use another model, replace `web/model/` with a new export. The page takes everything it needs from `meta.json`.
 

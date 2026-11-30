@@ -1,0 +1,10 @@
+{
+  "name": "quickdraw",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "bun tools/serve.js",
+    "build": "bun tools/build.js",
+    "test": "bun test web"
+  }
+}
