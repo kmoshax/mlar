@@ -1,4 +1,4 @@
-# ارسم · Quick Draw
+# Draw · Quick Draw
 
 Draw with your finger and a small CNN guesses which of the 345 [Quick Draw](https://github.com/googlecreativelab/quickdraw-dataset)
 classes it is, while you draw. It all runs in the browser: no server, no libraries.

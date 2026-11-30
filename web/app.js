@@ -105,7 +105,7 @@ worker.onmessage = ({ data }) => {
     classes = data.classes;
     $('status').textContent = '';
   }
-  if (data.type === 'error') $('status').textContent = 'الموديل ماتحمّلش: ' + data.message;
+  if (data.type === 'error') $('status').textContent = "Couldn't load the model: " + data.message;
   if (data.type === 'probs') {
     busy = false;
     if (strokes.length) show(data.p, data.preview, data.res);

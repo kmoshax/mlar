@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#eeefea">
-<title>ارسم</title>
+<title>Draw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500&display=swap">
 <style>
 :root {
   --bg: #eeefea; --paper: #f8f8f5; --ink: #22231f; --muted: #8b8d85; --faint: #d9dad3; --moss: #5d7a57;
-  --f: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --f: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #151614; --paper: #1c1d1b; --ink: #e8e7e1; --muted: #85877f; --faint: #2c2e2a; --moss: #9ab792; color-scheme: dark }
@@ -25,7 +25,7 @@ main { min-height: 100%; max-width: 460px; margin: 0 auto; display: grid; align-
 header { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 13px; letter-spacing: .02em; }
 header h1 { margin: 0; font-size: 15px; font-weight: 400; color: var(--ink); }
 .task { display: flex; align-items: center; gap: 8px; background: none; border: 0; font: inherit; color: var(--muted); cursor: pointer; padding: 6px 0; }
-.task b { font-weight: 400; color: var(--ink); direction: ltr; }
+.task b { font-weight: 400; color: var(--ink); }
 .task i { font-style: normal; font-size: 17px; }
 
 .stage { position: relative; aspect-ratio: 1; width: 100%; border-radius: 28px; background: var(--paper);
@@ -35,18 +35,18 @@ header h1 { margin: 0; font-size: 15px; font-weight: 400; color: var(--ink); }
 .enso { position: absolute; inset: 22%; color: var(--ink); opacity: .07; pointer-events: none; transition: opacity .6s ease; }
 .hint { position: absolute; inset: auto 0 18px; text-align: center; color: var(--muted); font-size: 13px; pointer-events: none; transition: opacity .6s ease; }
 .stage.drawing .enso, .stage.drawing .hint { opacity: 0; }
-#small { position: absolute; left: 14px; bottom: 14px; width: 40px; height: 40px; image-rendering: pixelated; border-radius: 8px;
+#small { position: absolute; right: 14px; bottom: 14px; width: 40px; height: 40px; image-rendering: pixelated; border-radius: 8px;
   opacity: 0; transition: opacity .4s; background: #000; }
 .stage.drawing #small { opacity: .35; }
 
 .answer { min-height: 132px; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; }
 .emoji { font-size: 64px; line-height: 1; height: 72px; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s; }
-.name { direction: ltr; font-size: 19px; font-weight: 400; letter-spacing: .04em; min-height: 26px; }
+.name { font-size: 19px; font-weight: 400; letter-spacing: .04em; min-height: 26px; }
 .answer.hit .name { color: var(--moss); }
 .sure { width: 120px; height: 2px; background: var(--faint); border-radius: 2px; overflow: hidden; }
 .sure i { display: block; height: 100%; width: 0; background: var(--ink); opacity: .55; transition: width .3s ease; }
 .answer.hit .sure i { background: var(--moss); opacity: 1; }
-.alts { direction: ltr; color: var(--muted); font-size: 13px; min-height: 20px; }
+.alts { color: var(--muted); font-size: 13px; min-height: 20px; }
 .alts span + span::before { content: "·"; margin: 0 8px; opacity: .6; }
 .answer.idle .emoji { opacity: .25; transform: scale(.9); }
 
@@ -61,15 +61,15 @@ footer { text-align: center; color: var(--muted); font-size: 11px; opacity: .8; 
 <body>
 <main>
   <header>
-    <h1>ارسم</h1>
-    <button class="task" id="next" type="button" aria-label="تحدّي جديد">تحدّي <i id="tEmoji">🐱</i><b id="word">cat</b></button>
+    <h1>Draw</h1>
+    <button class="task" id="next" type="button" aria-label="New challenge">Challenge <i id="tEmoji">🐱</i><b id="word">cat</b></button>
   </header>
 
   <div class="stage" id="stage">
     <svg class="enso" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 C 76 8, 93 27, 92 51 C 91 76, 71 93, 48 92 C 24 91, 8 72, 9 49 C 10 30, 22 16, 39 10"
       fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
-    <div class="hint" id="hint">ارسم أي حاجة بهدوء</div>
-    <canvas id="pad" aria-label="مساحة الرسم"></canvas>
+    <div class="hint" id="hint">Draw anything, slowly</div>
+    <canvas id="pad" aria-label="Drawing area"></canvas>
     <canvas id="small" width="48" height="48" aria-hidden="true"></canvas>
   </div>
 
@@ -81,10 +81,10 @@ footer { text-align: center; color: var(--muted); font-size: 11px; opacity: .8; 
   </section>
 
   <nav>
-    <button id="undo" type="button">رجوع</button>
-    <button id="clear" type="button">امسح</button>
+    <button id="undo" type="button">Undo</button>
+    <button id="clear" type="button">Clear</button>
   </nav>
-  <footer id="status">بيصحى…</footer>
+  <footer id="status">Waking up…</footer>
 </main>
 
 <script src="app.js"></script>
