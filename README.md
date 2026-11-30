@@ -8,6 +8,8 @@ classes it is, live, in the browser. It learns from the strokes and their order 
 
 **Try it:** https://kmoshax.github.io/mlar/
 
-- `quickdraw.ipynb` trains the model and exports it to `model/`; copy that folder to `web/model/`.
+- `quickdraw.ipynb` trains the model and writes it to `model/`, which the site loads as is.
 - `bun run dev` serves the app on port 8000 (phones on the same Wi-Fi can open it).
-- Every push to `main` builds the site and publishes it to GitHub Pages.
+- Pushing changes to `web/` or `model/` on `main` publishes the site to GitHub Pages.
+
+The font is [Excalifont](https://github.com/excalidraw/excalidraw) (OFL-1.1); the colours are from gruber-darker.

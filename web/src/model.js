@@ -220,6 +220,7 @@ if (typeof importScripts === "function") {
       probabilities: predict(strokes, data.mirror),
       view: render(strokes).slice(0, SIZE * SIZE),
       size: SIZE,
+      final: data.mirror,
     });
   };
 }
