@@ -4,7 +4,7 @@ __pycache__/
 *.pyc
 
 # data and checkpoints from the notebook
-data/
+/data/
 *.pt
 
 # dependencies and build output
