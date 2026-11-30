@@ -2,9 +2,7 @@
 
 # mlar
 
-<sub>**m**achine **l**earning **ar**t</sub>
-
-A sketch classifier: you draw something and a small CNN guesses which of the 345
+mlar, short for *machine learning art*, is a sketch classifier: you draw something and a small CNN guesses which of the 345
 [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) classes it is, live in the browser.
 
 **Try it:** https://kmoshax.github.io/mlar/
