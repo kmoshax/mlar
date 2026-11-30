@@ -1,6 +1,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import svelte from "@astrojs/svelte";
 import { defineConfig } from "astro/config";
 
 // Lists every built file in sw.js, so the service worker can cache the whole site for offline use.
@@ -24,5 +25,5 @@ const precache = {
 export default defineConfig({
   site: "https://kmoshax.github.io",
   base: "/mlar/",
-  integrations: [precache],
+  integrations: [svelte(), precache],
 });

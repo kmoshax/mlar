@@ -1,8 +1,7 @@
 ---
+import App from "../components/App.svelte";
 import Head from "../components/Head.astro";
 import "../styles/main.css";
-
-const base = import.meta.env.BASE_URL;
 ---
 
 <!doctype html>
@@ -12,67 +11,6 @@ const base = import.meta.env.BASE_URL;
   </head>
 
   <body>
-    <main>
-      <section class="board" aria-labelledby="title">
-        <header>
-          <img src={`${base}icon.svg`} alt="" width="40" height="40" />
-          <h1 id="title">mlar</h1>
-        </header>
-
-        <div id="canvas-frame" class="canvas-frame">
-          <p class="hint" aria-hidden="true">draw anything</p>
-          <canvas
-            id="canvas"
-            role="img"
-            aria-label="Drawing area. Draw with a mouse, finger or pen."
-            aria-describedby="shortcuts"
-          ></canvas>
-        </div>
-
-        <div class="toolbar">
-          <div class="actions">
-            <button id="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z">undo</button>
-            <button id="clear" type="button" aria-keyshortcuts="Escape">clear</button>
-          </div>
-          <button id="idea" class="idea" type="button">
-            <span class="label" aria-hidden="true">need an idea?</span>
-            <span id="idea-text"></span>
-          </button>
-        </div>
-        <p id="shortcuts" class="visually-hidden">
-          Ctrl+Z undoes the last stroke, Escape clears the drawing.
-        </p>
-      </section>
-
-      <aside aria-labelledby="guess-heading">
-        <div class="result">
-          <h2 id="guess-heading" class="label">i think it's</h2>
-          <p id="guess" class="guess empty">
-            <span id="guess-emoji" class="emoji" aria-hidden="true">?</span>
-            <span id="guess-name" class="name">nothing yet</span>
-            <span id="guess-sure" class="sure" hidden
-              ><span class="count"></span> sure<span class="note"></span
-            ></span>
-          </p>
-
-          <h2 class="visually-hidden">Other possibilities</h2>
-          <ol id="ranking" class="ranking"></ol>
-        </div>
-
-        <div class="bottom">
-          <figure class="seen" title="what the model sees">
-            <canvas id="model-view" width="48" height="48" aria-hidden="true"></canvas>
-            <figcaption class="visually-hidden">What the model sees</figcaption>
-          </figure>
-          <a class="source" href="https://github.com/kmoshax/mlar">source on github</a>
-        </div>
-      </aside>
-    </main>
-
-    <p id="announcer" class="visually-hidden" role="status" aria-live="polite">Loading the model…</p>
-
-    <script>
-      import "../scripts/app.js";
-    </script>
+    <App client:load />
   </body>
 </html>

@@ -83,7 +83,7 @@ h2 {
   overflow: hidden;
 }
 
-#canvas {
+.canvas-frame canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -157,11 +157,11 @@ button:hover {
   gap: 10px;
 }
 
-#idea-text {
+.idea-text {
   color: var(--fg);
 }
 
-.idea.matched #idea-text {
+.idea.matched .idea-text {
   color: var(--green);
 }
 
@@ -281,7 +281,7 @@ aside {
   opacity: 0.6;
 }
 
-#model-view {
+.seen canvas {
   width: 32px;
   height: 32px;
   border-radius: 6px;
@@ -349,11 +349,11 @@ aside {
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-#guess-name {
+.guess .name {
   view-transition-name: guess-name;
 }
 
-#idea-text {
+.idea-text {
   view-transition-name: idea;
 }
 
