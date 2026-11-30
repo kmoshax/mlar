@@ -1,4 +1,6 @@
 ---
+import { Font } from "astro:assets";
+
 const title = "mlar: draw anything and an AI guesses it";
 const description =
   "Draw a doodle and a neural network guesses what it is, live in your browser. 345 Quick, Draw! categories, runs on your device and works offline.";
@@ -25,6 +27,7 @@ const app = {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#181818" />
 <meta name="color-scheme" content="dark" />
+<Font cssVariable="--font-excalifont" preload />
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="author" content="kmOSha" />
