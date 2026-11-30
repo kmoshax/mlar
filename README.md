@@ -1,56 +1,55 @@
 # ارسم · Quick Draw
 
-Draw anything with your finger; a small CNN guesses which of the 345 [Quick Draw](https://github.com/googlecreativelab/quickdraw-dataset)
-classes it is, while you draw. Everything runs in the browser — no server, no libraries.
+Draw with your finger and a small CNN guesses which of the 345 [Quick Draw](https://github.com/googlecreativelab/quickdraw-dataset)
+classes it is, while you draw. It all runs in the browser: no server, no libraries.
 
 ```
-site/          the web app (static)
-  index.html     page + drawing
-  model.js       Web Worker: stroke preprocessing, rasterizer, CNN (plain JS)
-  emoji.json     one emoji per class
-  model/         the model: meta.json (layers, classes, input spec) + weights.bin (int8) + test.json
-train/         training pipeline (PyTorch, runs on Colab or any CUDA GPU)
-  fetch.py       download the first N drawings per class as strokes (HTTP Range), pack ~130 B/drawing
-  raster.py      GPU rasterizer: stroke-space augmentation + rendering with a drawing-order channel
-  train.py       time-budgeted training (Muon + AdamW, fp16/bf16, torch.compile), logs to results.csv
-  export.py      fold BN, int8 per-channel, write site/model/ + an end-to-end test file
+web/              the app (static files)
+  index.html, app.js    page and drawing
+  model.js              Web Worker: strokes -> image -> CNN, in plain JS
+  emoji.json            one emoji per class
+  model/                meta.json (layers, classes, input) + weights.bin (int8) + test.json
+train/            PyTorch, any CUDA GPU (Colab T4 works)
+  data.py               download strokes (HTTP Range) and pack them, ~130 bytes per drawing
+  render.py             stroke augmentation + rendering on the GPU
+  model.py              the network and the Muon optimizer
+  train.py              training with a wall-clock budget
+  export.py             checkpoint -> web/model/
 tools/
-  make_emoji.py  write site/emoji.json
-  build_single.py  bundle the whole site into one HTML file: dist/quickdraw.html
-  serve.sh       serve site/ on the LAN (port 8000) for phones on the same Wi-Fi
+  build_single.py       web/ as one offline HTML file: dist/quickdraw.html
+  serve.sh              serve web/ on the LAN, port 8000
 ```
 
-## Run the site
+## Run
 
-Any static host works (GitHub Pages, Netlify, Cloudflare Pages, `python -m http.server`).
-`site/` needs to be served over http(s) because the model runs in a Web Worker.
-For a file you can just double-click (works offline): `python tools/build_single.py` → `dist/quickdraw.html`.
+Put `web/` on any static host (GitHub Pages, Netlify, Cloudflare Pages) or run `tools/serve.sh`.
+It needs http(s) because the model runs in a Web Worker; for a file you can double-click, use `python tools/build_single.py`.
 
-Swap the model by replacing `site/model/` with another export; the page reads the input size, channels,
-layers and classes from `meta.json`.
+To use another model, replace `web/model/` with a new export. The page takes everything it needs from `meta.json`.
 
 ## Train
 
 ```bash
-python train/fetch.py 75000 data_big          # ~26M drawings, 3.4 GB packed
-python train/train.py --name big --data data_big --per-class 74000 --val 1000 --minutes 60 --save strokes48.pt
-python train/export.py strokes48.pt data_big   # -> site/model/
+cd train
+python data.py 75000 data_big
+python train.py --data data_big --per-class 74000 --val 1000 --minutes 60 --save strokes48.pt --name big
+python export.py strokes48.pt data_big
 ```
 
-What it does differently from the usual 28×28 bitmap approach:
-- trains on the **strokes**: the whole set sits on the GPU (~130 B/drawing) and every batch is augmented in
-  stroke space (rotate/stretch/jitter, drop a stroke, cut the drawing short so it learns to guess early) and
-  rendered on the fly at 48 px with a **drawing-order** channel;
-- the browser repeats the exact same preprocessing (Quick Draw "simplified": 1 px resample + RDP ε=2) and render.
+The model learns from the strokes, not the 28×28 bitmaps. All drawings stay on the GPU, and every batch is augmented
+as strokes (rotate, stretch, jitter, drop a stroke, stop the drawing early so it learns to guess mid-drawing) and
+rendered at 48 px with a second channel for drawing order. The browser repeats the same preprocessing and rendering.
 
-## Results (Tesla T4, validation = last 1000 drawings of each class)
+## Results
 
-| model | top-1 | top-1 (recognized only) | training |
+Tesla T4, validation = the last 1000 drawings of each class.
+
+| model | top-1 | top-1, recognized drawings | training |
 |---|---|---|---|
-| 28×28 bitmaps (first version) | 74.6%* | — | 17 min, RTX 4050, 3.4M drawings |
-| strokes 48 px + order, 3.0M params | **77.2%** | **81.7%** | 60 min, ~22M drawings (0.89 epoch) |
+| 28×28 bitmaps | 74.6%* | — | 17 min (RTX 4050), 3.4M drawings |
+| strokes, 48 px + order, 3.0M params | **77.2%** | **81.7%** | 60 min, ~22M drawings (0.89 epoch) |
 
-\* different held-out split, so not an exact comparison.
+\* different held-out split.
 
-4-minute ablations on 1.2M drawings: strokes + order vs 28×28 bitmap **+4.7**, order channel **+2.3**,
-48 px = 64 px (and 50% faster), recognized-only training ±0, EMA ±0; LR/batch/width all within noise (±0.6).
+4-minute ablations (1.2M drawings): strokes + order vs bitmap +4.7 points, order channel +2.3, 48 px = 64 px and 50% faster.
+Recognized-only training, EMA, learning rate, batch size and width made no difference beyond noise (±0.6).
