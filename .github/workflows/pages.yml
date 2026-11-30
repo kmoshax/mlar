@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths:
+      - web/**
+      - package.json
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
