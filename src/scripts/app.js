@@ -1,5 +1,4 @@
 import emojis from "../assets/emoji.json";
-import { bundle } from "./macros.js" with { type: "macro" };
 
 const canvas = document.getElementById("canvas");
 const context = canvas.getContext("2d");
@@ -15,10 +14,10 @@ const ideaText = document.getElementById("idea-text");
 const announcer = document.getElementById("announcer");
 
 // The model needs ~0.3 s per guess, so it runs in a worker to keep drawing smooth.
-const worker = new Worker(URL.createObjectURL(new Blob([bundle("model.js")], { type: "text/javascript" })));
+const worker = new Worker(new URL("./model.js", import.meta.url), { type: "module" });
 const [meta, weights] = await Promise.all([
-  fetch("model/meta.json").then((response) => response.json()),
-  fetch("model/weights.bin").then((response) => response.arrayBuffer()),
+  fetch(`${import.meta.env.BASE_URL}model/meta.json`).then((response) => response.json()),
+  fetch(`${import.meta.env.BASE_URL}model/weights.bin`).then((response) => response.arrayBuffer()),
 ]);
 worker.postMessage({ meta, weights }, [weights]);
 
@@ -259,10 +258,8 @@ function show(guess) {
   modelView.getContext("2d").putImageData(image, 0, 0);
 }
 
-// Added here because Bun would inline it as a data: URL, which browsers ignore for manifests.
-document.head.insertAdjacentHTML("beforeend", '<link rel="manifest" href="manifest.webmanifest" />');
 // offline support, only in the built site so the dev server always serves fresh files
-if (!import.meta.hot) navigator.serviceWorker?.register("sw.js");
+if (import.meta.env.PROD) navigator.serviceWorker?.register(`${import.meta.env.BASE_URL}sw.js`);
 
 newIdea(false);
 announcer.textContent = "Ready. Draw something and I'll guess what it is.";

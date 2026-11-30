@@ -4,10 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - web/**
-      - model/**
-      - assets/social-preview.png
+      - src/**
+      - public/**
+      - astro.config.mjs
       - package.json
+      - bun.lock
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -26,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
       - run: bun run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

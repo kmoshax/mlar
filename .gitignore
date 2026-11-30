@@ -7,7 +7,9 @@ __pycache__/
 data/
 *.pt
 
-# build output (bun run build)
+# dependencies and build output
+node_modules/
+.astro/
 dist/
 
 # local tool settings

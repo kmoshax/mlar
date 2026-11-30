@@ -3,8 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun serve.js",
-    "build": "bun build web/index.html --compile --target=browser --outdir=dist && cp -r model assets/social-preview.png web/public/. dist/",
-    "fmt": "bun fmt --print-width=110 serve.js web/index.html web/src web/styles"
+    "dev": "astro dev --host",
+    "build": "astro build",
+    "preview": "astro preview --host",
+    "fmt": "bun fmt --print-width=110 astro.config.mjs src public/sw.js"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
   }
 }
