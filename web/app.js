@@ -1,142 +1,172 @@
-const $ = id => document.getElementById(id);
-const pad = $('pad'), ctx = pad.getContext('2d'), stage = $('stage'), small = $('small');
+import emojis from "./emoji.json";
+import { bundle } from "./inline.js" with { type: "macro" };
+
 const SIZE = 600;
+const canvas = document.getElementById("canvas");
+const context = canvas.getContext("2d");
+const frame = document.getElementById("canvas-frame");
+const modelView = document.getElementById("model-view");
+const guessBox = document.getElementById("guess");
+const guessEmoji = document.getElementById("guess-emoji");
+const guessName = document.getElementById("guess-name");
+const confidence = document.getElementById("confidence-bar");
+const alternatives = document.getElementById("alternatives");
+const challengeEmoji = document.getElementById("challenge-emoji");
+const challengeWord = document.getElementById("challenge-word");
+const status = document.getElementById("status");
 
-let strokes = [], current = null, finger = null;
-let classes = [], emoji = {}, target = 'cat';
-let busy = false, pending = null, lastAsk = 0;
+// The model needs ~0.3 s per guess, so it runs in a worker to keep drawing smooth.
+const worker = new Worker(URL.createObjectURL(new Blob([bundle("model.js")], { type: "text/javascript" })));
+const [meta, weights] = await Promise.all([
+  fetch("model/meta.json").then((response) => response.json()),
+  fetch("model/weights.bin").then((response) => response.arrayBuffer()),
+]);
+worker.postMessage({ meta, weights }, [weights]);
 
-const worker = window.QD ? window.QD.worker() : new Worker('worker.js', { type: 'module' });
-const icon = name => emoji[name] || '·';
-const ink = () => getComputedStyle(document.documentElement).getPropertyValue('--ink');
+let strokes = [];
+let stroke = null;
+let pointer = null;
+let classes = [];
+let challenge = "cat";
+let busy = false;
+let next = null;
+let lastAsked = 0;
+
+const emoji = (name) => emojis[name] ?? "·";
 
 function resize() {
-  const scale = Math.min(devicePixelRatio || 1, 3) * pad.clientWidth / SIZE;
-  pad.width = pad.height = Math.round(SIZE * scale);
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  const scale = (Math.min(devicePixelRatio, 3) * canvas.clientWidth) / SIZE;
+  canvas.width = canvas.height = Math.round(SIZE * scale);
+  context.setTransform(scale, 0, 0, scale, 0, 0);
   redraw();
-}
-
-function brush() {
-  ctx.strokeStyle = ctx.fillStyle = ink();
-  ctx.lineWidth = 8;
-  ctx.lineCap = ctx.lineJoin = 'round';
-}
-
-function drawStroke(s) {
-  brush();
-  ctx.beginPath();
-  if (s.length === 1) {
-    ctx.arc(s[0][0], s[0][1], 4, 0, 2 * Math.PI);
-    return ctx.fill();
-  }
-  ctx.moveTo(...s[0]);
-  for (let i = 1; i < s.length - 1; i++) ctx.quadraticCurveTo(...s[i], (s[i][0] + s[i + 1][0]) / 2, (s[i][1] + s[i + 1][1]) / 2);
-  ctx.lineTo(...s[s.length - 1]);
-  ctx.stroke();
 }
 
 function redraw() {
-  ctx.clearRect(0, 0, SIZE, SIZE);
-  strokes.forEach(drawStroke);
-  stage.classList.toggle('drawing', strokes.length > 0);
+  context.clearRect(0, 0, SIZE, SIZE);
+  context.strokeStyle = context.fillStyle = getComputedStyle(document.body).getPropertyValue("--ink");
+  context.lineWidth = 8;
+  context.lineCap = context.lineJoin = "round";
+  for (const s of strokes) {
+    context.beginPath();
+    if (s.length === 1) {
+      context.arc(s[0][0], s[0][1], 4, 0, 2 * Math.PI);
+      context.fill();
+      continue;
+    }
+    context.moveTo(...s[0]);
+    for (let i = 1; i < s.length - 1; i++) {
+      context.quadraticCurveTo(...s[i], (s[i][0] + s[i + 1][0]) / 2, (s[i][1] + s[i + 1][1]) / 2);
+    }
+    context.lineTo(...s.at(-1));
+    context.stroke();
+  }
+  frame.classList.toggle("drawing", strokes.length > 0);
 }
 
-const point = e => {
-  const r = pad.getBoundingClientRect();
-  return [(e.clientX - r.left) * SIZE / r.width, (e.clientY - r.top) * SIZE / r.height];
-};
+function position(event) {
+  const box = canvas.getBoundingClientRect();
+  return [((event.clientX - box.left) * SIZE) / box.width, ((event.clientY - box.top) * SIZE) / box.height];
+}
 
-pad.addEventListener('pointerdown', e => {
-  if (finger !== null) return;
-  e.preventDefault();
-  finger = e.pointerId;
-  try { pad.setPointerCapture(finger); } catch {}  // throws for pointers the browser no longer tracks
-  current = [point(e)];
-  strokes.push(current);
+canvas.addEventListener("pointerdown", (event) => {
+  if (pointer !== null) return;
+  event.preventDefault();
+  pointer = event.pointerId;
+  try {
+    canvas.setPointerCapture(pointer);
+  } catch {}
+  stroke = [position(event)];
+  strokes.push(stroke);
   redraw();
 });
 
-pad.addEventListener('pointermove', e => {
-  if (!current || e.pointerId !== finger) return;
-  e.preventDefault();
-  const events = e.getCoalescedEvents?.() ?? [];
-  for (const ev of events.length ? events : [e]) {
-    const p = point(ev), q = current[current.length - 1];
-    if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.5) current.push(p);
+canvas.addEventListener("pointermove", (event) => {
+  if (!stroke || event.pointerId !== pointer) return;
+  event.preventDefault();
+  const samples = event.getCoalescedEvents?.() ?? [];
+  for (const sample of samples.length ? samples : [event]) {
+    const [x, y] = position(sample);
+    const [px, py] = stroke.at(-1);
+    if (Math.hypot(x - px, y - py) > 1.5) stroke.push([x, y]);
   }
   redraw();
-  if (performance.now() - lastAsk > 300) ask(false);
-}, { passive: false });
+  if (performance.now() - lastAsked > 300) ask(false);
+});
 
-const lift = e => {
-  if (e.pointerId !== finger) return;
-  finger = current = null;
+function lift(event) {
+  if (event.pointerId !== pointer) return;
+  pointer = stroke = null;
   ask(true);
-};
-pad.addEventListener('pointerup', lift);
-pad.addEventListener('pointercancel', lift);
-for (const t of ['touchstart', 'touchmove', 'touchend']) pad.addEventListener(t, e => e.preventDefault(), { passive: false });
-
-function reset(next = []) {
-  strokes = next;
-  redraw();
-  strokes.length ? ask(true) : show(null);
 }
-$('clear').onclick = () => reset();
-$('undo').onclick = () => reset(strokes.slice(0, -1));
-$('next').onclick = () => {
-  target = classes[Math.floor(Math.random() * classes.length)] || target;
-  $('word').textContent = target;
-  $('tEmoji').textContent = icon(target);
-  reset();
+canvas.addEventListener("pointerup", lift);
+canvas.addEventListener("pointercancel", lift);
+canvas.addEventListener("touchmove", (event) => event.preventDefault(), { passive: false });
+
+function setStrokes(list) {
+  strokes = list;
+  redraw();
+  if (strokes.length) ask(true);
+  else show(null);
+}
+
+document.getElementById("clear").onclick = () => setStrokes([]);
+document.getElementById("undo").onclick = () => setStrokes(strokes.slice(0, -1));
+document.getElementById("new-challenge").onclick = () => {
+  challenge = classes[Math.floor(Math.random() * classes.length)] ?? challenge;
+  challengeWord.textContent = challenge;
+  challengeEmoji.textContent = emoji(challenge);
+  setStrokes([]);
 };
 
-function ask(both) {
+function ask(mirror) {
   if (!classes.length || !strokes.length) return;
-  lastAsk = performance.now();
-  if (busy) return void (pending = pending || both);
+  lastAsked = performance.now();
+  if (busy) {
+    next = next || mirror;
+    return;
+  }
   busy = true;
-  worker.postMessage({ type: 'predict', strokes, both });
+  worker.postMessage({ strokes, mirror });
 }
 
 worker.onmessage = ({ data }) => {
-  if (data.type === 'ready') {
-    classes = data.classes;
-    $('status').textContent = '';
-  }
-  if (data.type === 'error') $('status').textContent = "Couldn't load the model: " + data.message;
-  if (data.type === 'probs') {
-    busy = false;
-    if (strokes.length) show(data.p, data.preview, data.res);
-    if (pending !== null) { const both = pending; pending = null; ask(both); }
+  busy = false;
+  if (strokes.length) show(data);
+  if (next !== null) {
+    const mirror = next;
+    next = null;
+    ask(mirror);
   }
 };
 
-function show(p, preview, res) {
-  const answer = $('answer');
-  if (!p) {
-    answer.className = 'answer idle';
-    $('emoji').textContent = '○';
-    $('name').textContent = $('alts').textContent = '';
-    $('sure').style.width = '0';
+function show(guess) {
+  if (!guess) {
+    guessBox.className = "guess empty";
+    guessEmoji.textContent = "○";
+    guessName.textContent = alternatives.textContent = "";
+    confidence.style.width = "0";
     return;
   }
-  const top = [...p.keys()].sort((a, b) => p[b] - p[a]).slice(0, 3);
-  const best = classes[top[0]];
-  answer.className = 'answer' + (best === target ? ' hit' : '');
-  $('emoji').textContent = icon(best);
-  $('name').textContent = best;
-  $('sure').style.width = Math.round(p[top[0]] * 100) + '%';
-  $('alts').innerHTML = top.slice(1).filter(i => p[i] > 0.03).map(i => `<span>${icon(classes[i])} ${classes[i]}</span>`).join('');
 
-  small.width = small.height = res;
-  const img = new ImageData(res, res);
-  preview.forEach((v, i) => img.data.set([v * 255, v * 255, v * 255, 255], 4 * i));
-  small.getContext('2d').putImageData(img, 0, 0);
+  const p = guess.probabilities;
+  const [best, ...rest] = [...p.keys()].sort((a, b) => p[b] - p[a]).slice(0, 3);
+  guessBox.className = classes[best] === challenge ? "guess correct" : "guess";
+  guessEmoji.textContent = emoji(classes[best]);
+  guessName.textContent = classes[best];
+  confidence.style.width = `${Math.round(p[best] * 100)}%`;
+  alternatives.innerHTML = rest
+    .filter((i) => p[i] > 0.03)
+    .map((i) => `<span>${emoji(classes[i])} ${classes[i]}</span>`)
+    .join("");
+
+  modelView.width = modelView.height = guess.size;
+  const image = new ImageData(guess.size, guess.size);
+  guess.view.forEach((v, i) => image.data.set([v * 255, v * 255, v * 255, 255], i * 4));
+  modelView.getContext("2d").putImageData(image, 0, 0);
 }
 
-Promise.resolve(window.QD?.emoji ?? fetch('emoji.json').then(r => r.json()))
-  .then(e => { emoji = e; $('tEmoji').textContent = icon(target); });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
-new ResizeObserver(resize).observe(pad);
+classes = meta.classes;
+status.textContent = "";
+challengeEmoji.textContent = emoji(challenge);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+new ResizeObserver(resize).observe(canvas);

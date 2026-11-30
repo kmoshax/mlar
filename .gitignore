@@ -3,16 +3,11 @@
 __pycache__/
 *.pyc
 
-# data and checkpoints (large; re-create with train/fetch.py and train/train.py)
+# data and checkpoints from the notebook
 data/
-data_strokes/
-data_big/
 *.pt
-*.npy
-*.npz
-results.csv
 
-# build output (python tools/build_single.py)
+# build output (bun run build)
 dist/
 
 # local tool settings

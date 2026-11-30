@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "serve": "bun tools/serve.js",
-    "build": "bun tools/build.js",
-    "test": "bun test web"
+    "dev": "bun serve.js",
+    "build": "bun build web/index.html --compile --target=browser --outdir=dist && cp -r web/model dist/",
+    "fmt": "bun fmt --print-width=110 serve.js web/*.js web/*.css web/*.html"
   }
 }
