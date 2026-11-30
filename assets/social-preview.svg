@@ -16,6 +16,6 @@
     <circle cx="61.1" cy="68.5" r="2.2" fill="#e8e7e1" stroke="none"/>
   </g>
   <text x="650" y="361" font-family="IBM Plex Sans Arabic" font-weight="300" font-size="120" letter-spacing="-1" fill="#ecebe4">mlar</text>
-  <path d="M655 388 c50 -10 112 -8 188 -2"
+  <path d="M655 388 c62 -10 140 -8 229 -2"
         fill="none" stroke="#9ab792" stroke-width="5.0" stroke-linecap="round"/>
 </svg>
