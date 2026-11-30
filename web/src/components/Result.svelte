@@ -8,7 +8,7 @@
   let view;
   $effect(() => {
     if (!sketch.guess) return;
-    const { view: pixels, size } = sketch.guess;
+    const { ink: pixels, size } = sketch.guess;
     view.width = view.height = size;
     const image = new ImageData(size, size);
     pixels.forEach((v, i) => image.data.set([v * 255, v * 255, v * 255, 255], i * 4));

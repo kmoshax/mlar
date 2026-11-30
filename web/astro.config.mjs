@@ -26,6 +26,7 @@ export default defineConfig({
   site: "https://kmoshax.github.io",
   base: "/mlar/",
   integrations: [svelte(), precache],
+  vite: { worker: { format: "es" } },
   fonts: [
     {
       provider: fontProviders.local(),

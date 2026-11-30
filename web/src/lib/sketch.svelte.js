@@ -50,15 +50,13 @@ class Sketch {
 
   // The model needs ~0.3 s per guess, so it runs in a worker to keep drawing smooth.
   async load() {
-    this.#worker = new Worker(new URL("./model.js", import.meta.url), { type: "module" });
-    this.#worker.onmessage = ({ data }) => this.#show(data);
-    const base = import.meta.env.BASE_URL;
-    const [meta, weights] = await Promise.all([
-      fetch(`${base}model/meta.json`).then((response) => response.json()),
-      fetch(`${base}model/weights.bin`).then((response) => response.arrayBuffer()),
-    ]);
-    this.#worker.postMessage({ meta, weights }, [weights]);
-    this.classes = meta.classes;
+    this.#worker = new Worker(new URL("./model/worker.js", import.meta.url), { type: "module" });
+    this.classes = await new Promise((resolve) => {
+      this.#worker.onmessage = ({ data }) => {
+        this.#worker.onmessage = ({ data }) => this.#show(data);
+        resolve(data.classes);
+      };
+    });
     this.idea = this.#randomClass();
     this.announcement = "Ready. Draw something and I'll guess what it is.";
   }
@@ -71,7 +69,7 @@ class Sketch {
       return;
     }
     this.#busy = true;
-    this.#worker.postMessage({ strokes: this.strokes, mirror: final });
+    this.#worker.postMessage({ strokes: this.strokes, final });
   }
 
   #show(guess) {
