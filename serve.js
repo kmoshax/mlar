@@ -7,6 +7,7 @@ Bun.serve({
   routes: {
     "/": page,
     "/model/:file": ({ params }) => new Response(Bun.file(`model/${params.file}`)),
+    "/:file": ({ params }) => new Response(Bun.file(`web/public/${params.file}`)),
   },
 });
 

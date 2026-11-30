@@ -259,6 +259,11 @@ function show(guess) {
   modelView.getContext("2d").putImageData(image, 0, 0);
 }
 
+// Added here because Bun would inline it as a data: URL, which browsers ignore for manifests.
+document.head.insertAdjacentHTML("beforeend", '<link rel="manifest" href="manifest.webmanifest" />');
+// offline support, only in the built site so the dev server always serves fresh files
+if (!import.meta.hot) navigator.serviceWorker?.register("sw.js");
+
 newIdea(false);
 announcer.textContent = "Ready. Draw something and I'll guess what it is.";
 new ResizeObserver(resize).observe(canvas);
