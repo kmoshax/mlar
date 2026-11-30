@@ -6,7 +6,7 @@
     "dev": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview --host",
-    "fmt": "bun fmt --print-width=110 astro.config.mjs src public/sw.js"
+    "fmt": "bun fmt --print-width=110 astro.config.mjs integrations src public/sw.js"
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.6",
