@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun serve.js",
-    "build": "bun build web/index.html --compile --target=browser --outdir=dist && cp -r model dist/",
+    "build": "bun build web/index.html --compile --target=browser --outdir=dist && cp -r model assets/social-preview.png dist/",
     "fmt": "bun fmt --print-width=110 serve.js web/index.html web/src web/styles"
   }
 }
