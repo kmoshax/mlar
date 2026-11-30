@@ -43,7 +43,8 @@ The notebook also lists the class pairs the model confuses most.
 ## Deployment
 
 The trained model is folded and quantized to int8, which makes it **3 MB** (`model/`). It runs in plain
-JavaScript in a Web Worker, with no ML library, and gives the same predictions as PyTorch.
+JavaScript in a Web Worker, with no ML library, and gives the same predictions as PyTorch. Nothing leaves the
+device, and the site can be installed and used offline.
 
 ## Licenses
 

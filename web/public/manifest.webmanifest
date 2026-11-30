@@ -1,13 +1,17 @@
 {
+  "id": "./",
   "name": "mlar",
-  "description": "Draw something and mlar guesses what it is.",
+  "description": "Draw a doodle and a neural network guesses what it is.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#181818",
   "theme_color": "#181818",
+  "categories": ["education", "entertainment"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
