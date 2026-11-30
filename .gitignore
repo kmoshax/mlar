@@ -17,3 +17,6 @@ dist/
 
 # local tool settings
 .claude/
+
+# local MCP config
+.mcp.json
