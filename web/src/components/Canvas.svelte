@@ -10,7 +10,9 @@
   let previousSize = null;
 
   const repaint = () =>
-    paint(canvas.getContext("2d"), sketch.strokes, getComputedStyle(canvas).getPropertyValue("--fg"));
+    paint(canvas.getContext("2d"), sketch.strokes, getComputedStyle(canvas).getPropertyValue("--fg"), {
+      drawing: pointer !== null,
+    });
 
   function resize() {
     const [width, height] = [canvas.clientWidth, canvas.clientHeight];
@@ -34,16 +36,18 @@
 
   function pointOf(event) {
     const box = canvas.getBoundingClientRect();
-    return [event.clientX - box.left, event.clientY - box.top];
+    const point = [event.clientX - box.left, event.clientY - box.top];
+    return event.pointerType === "pen" ? [...point, event.pressure] : point;
   }
 
   function newPointsOf(event) {
     const samples = event.getCoalescedEvents?.() ?? [];
     let [lastX, lastY] = sketch.strokes.at(-1).at(-1);
     const points = [];
-    for (const [x, y] of (samples.length ? samples : [event]).map(pointOf)) {
+    for (const point of (samples.length ? samples : [event]).map(pointOf)) {
+      const [x, y] = point;
       if (Math.hypot(x - lastX, y - lastY) <= MIN_POINT_DISTANCE) continue;
-      points.push([x, y]);
+      points.push(point);
       [lastX, lastY] = [x, y];
     }
     return points;
@@ -68,6 +72,7 @@
     if (event.pointerId !== pointer) return;
     pointer = null;
     sketch.endStroke();
+    repaint();
   }
 </script>
 
