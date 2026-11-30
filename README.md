@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.png" alt="mlar" width="720"></p>
+<img src="assets/banner.png" alt="mlar" width="100%">
 
 # mlar
 
