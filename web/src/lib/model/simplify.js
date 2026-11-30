@@ -36,7 +36,10 @@ function reduce(points, epsilon) {
   const [first, last] = [points[0], points.at(-1)];
   const { index, distance } = farthestFromLine(points, first, last);
   if (distance <= epsilon) return [first, last];
-  return [...reduce(points.slice(0, index + 1), epsilon).slice(0, -1), ...reduce(points.slice(index), epsilon)];
+  return [
+    ...reduce(points.slice(0, index + 1), epsilon).slice(0, -1),
+    ...reduce(points.slice(index), epsilon),
+  ];
 }
 
 function farthestFromLine(points, [ax, ay], [bx, by]) {

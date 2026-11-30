@@ -1,0 +1,20 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<header>
+  <img src={`${base}icon.svg`} alt="" width="40" height="40" />
+  <h1 id="title">mlar</h1>
+</header>
+
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+</style>

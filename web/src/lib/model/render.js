@@ -24,7 +24,10 @@ function centerInImage(points, size, margin) {
   const ys = points.map(([, y]) => y);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const scale = (size * (1 - 2 * margin)) / Math.max(x1 - x0, y1 - y0, 1);
-  return points.map(([x, y]) => [(x - (x0 + x1) / 2) * scale + size / 2, (y - (y0 + y1) / 2) * scale + size / 2]);
+  return points.map(([x, y]) => [
+    (x - (x0 + x1) / 2) * scale + size / 2,
+    (y - (y0 + y1) / 2) * scale + size / 2,
+  ]);
 }
 
 function segmentsBetween(strokes) {
@@ -60,7 +63,8 @@ function trace(segments, pixels, drawnAt, size) {
 }
 
 const dilate = (grid, size, radius) => combineNeighbours(grid, size, radius, Math.max);
-const blur = (grid, size) => combineNeighbours(grid, size, 1, (...values) => values.reduce((a, b) => a + b) / 9);
+const blur = (grid, size) =>
+  combineNeighbours(grid, size, 1, (...values) => values.reduce((a, b) => a + b) / 9);
 
 function combineNeighbours(grid, size, radius, combine) {
   return grid.map((_, i) => {

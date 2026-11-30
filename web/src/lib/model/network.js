@@ -98,7 +98,8 @@ function softmax(logits) {
 
 function gelu(x) {
   const t = 1 / (1 + (0.3275911 * Math.abs(x)) / Math.SQRT2);
-  const polynomial = 0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)));
+  const polynomial =
+    0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)));
   const erf = 1 - t * polynomial * Math.exp((-x * x) / 2);
   return 0.5 * x * (1 + Math.sign(x) * erf);
 }

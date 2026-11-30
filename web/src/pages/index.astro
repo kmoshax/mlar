@@ -1,16 +1,103 @@
 ---
-import App from "../components/App.svelte";
-import Head from "../components/Head.astro";
-import "../styles/main.css";
+import Announcer from "../components/Announcer.svelte";
+import Canvas from "../components/Canvas.svelte";
+import Guess from "../components/Guess.svelte";
+import Header from "../components/Header.astro";
+import ModelView from "../components/ModelView.svelte";
+import Ranking from "../components/Ranking.svelte";
+import Shortcuts from "../components/Shortcuts.svelte";
+import Toolbar from "../components/Toolbar.svelte";
+import Page from "../layouts/Page.astro";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <Head />
-  </head>
+<Page>
+  <main>
+    <section class="board" aria-labelledby="title">
+      <Header />
+      <Canvas client:load />
+      <Toolbar client:load />
+      <Shortcuts client:load />
+    </section>
 
-  <body>
-    <App client:load />
-  </body>
-</html>
+    <aside aria-labelledby="guess-heading">
+      <div class="result">
+        <Guess client:load />
+        <Ranking client:load />
+      </div>
+      <div class="bottom">
+        <ModelView client:load />
+        <a href="https://github.com/kmoshax/mlar">source on github</a>
+      </div>
+    </aside>
+  </main>
+
+  <Announcer client:load />
+</Page>
+
+<script>
+  import { registerServiceWorker } from "../lib/offline.js";
+  import { sketch } from "../lib/sketch.svelte.js";
+
+  sketch.load();
+  registerServiceWorker();
+</script>
+
+<style>
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 56px;
+    height: 100%;
+    padding: max(28px, env(safe-area-inset-top)) max(36px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom)) max(36px, env(safe-area-inset-left));
+  }
+
+  .board {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 18px;
+    min-height: 0;
+  }
+
+  aside {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .result {
+    display: grid;
+    justify-items: center;
+    align-self: center;
+  }
+
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  a {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  @media (max-width: 800px) {
+    main {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      height: auto;
+    }
+
+    aside {
+      gap: 28px;
+      overflow: visible;
+    }
+
+    .bottom {
+      margin-top: 12px;
+    }
+  }
+</style>
