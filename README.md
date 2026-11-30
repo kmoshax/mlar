@@ -2,6 +2,8 @@
 
 # mlar
 
+<sub>**m**achine **l**earning **ar**t</sub>
+
 A sketch classifier: you draw something and a small CNN guesses which of the 345
 [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) classes it is, live in the browser.
 
@@ -47,6 +49,7 @@ JavaScript in a Web Worker, with no ML library, and gives the same predictions a
 
 ## Licenses
 
+- Code: [MIT](LICENSE)
 - Data: [Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset) by Google, CC BY 4.0
 - Font: [Excalifont](https://github.com/excalidraw/excalidraw), OFL-1.1
 - Colours: the gruber-darker theme
