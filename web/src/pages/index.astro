@@ -7,6 +7,7 @@ import ModelView from "../components/ModelView.svelte";
 import Ranking from "../components/Ranking.svelte";
 import Shortcuts from "../components/Shortcuts.svelte";
 import Toolbar from "../components/Toolbar.svelte";
+import { site } from "../data/site.js";
 import Page from "../layouts/Page.astro";
 ---
 
@@ -26,7 +27,7 @@ import Page from "../layouts/Page.astro";
       </div>
       <div class="bottom">
         <ModelView client:load />
-        <a href="https://github.com/kmoshax/mlar">source on github</a>
+        <a href={site.repository}>source on github</a>
       </div>
     </aside>
   </main>

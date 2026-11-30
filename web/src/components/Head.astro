@@ -1,56 +1,38 @@
 ---
 import { Font } from "astro:assets";
+import StructuredData from "./StructuredData.astro";
+import { site } from "../data/site.js";
 
-const title = "mlar: draw anything and an AI guesses it";
-const description =
-  "Draw a doodle and a neural network guesses what it is, live in your browser. 345 Quick, Draw! categories, runs on your device and works offline.";
 const base = import.meta.env.BASE_URL;
 const url = new URL(base, Astro.site).href;
-const image = new URL("social-preview.png", url).href;
-
-const app = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "mlar",
-  url,
-  description,
-  image,
-  applicationCategory: "EducationalApplication",
-  operatingSystem: "Any",
-  browserRequirements: "Requires JavaScript",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  author: { "@type": "Person", name: "kmOSha", url: "https://github.com/kmoshax" },
-};
+const preview = new URL(site.preview.file, url).href;
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#181818" />
+<meta name="theme-color" content={site.color} />
 <meta name="color-scheme" content="dark" />
 <Font cssVariable="--font-excalifont" preload />
-<title>{title}</title>
-<meta name="description" content={description} />
-<meta name="author" content="kmOSha" />
-<meta
-  name="keywords"
-  content="quick draw, doodle recognition, sketch classifier, drawing AI, machine learning, CNN, neural network"
-/>
+<title>{site.title}</title>
+<meta name="description" content={site.description} />
+<meta name="author" content={site.author.name} />
+<meta name="keywords" content={site.keywords.join(", ")} />
 <link rel="canonical" href={url} />
 <link rel="icon" href={`${base}icon.svg`} />
 <link rel="apple-touch-icon" href={`${base}icon-192.png`} />
 <link rel="manifest" href={`${base}manifest.webmanifest`} />
 
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="mlar" />
+<meta property="og:site_name" content={site.name} />
 <meta property="og:locale" content="en_US" />
 <meta property="og:url" content={url} />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:image" content={image} />
+<meta property="og:title" content={site.title} />
+<meta property="og:description" content={site.description} />
+<meta property="og:image" content={preview} />
 <meta property="og:image:type" content="image/png" />
-<meta property="og:image:width" content="1280" />
-<meta property="og:image:height" content="640" />
-<meta property="og:image:alt" content="mlar: draw it. it guesses." />
+<meta property="og:image:width" content={site.preview.width} />
+<meta property="og:image:height" content={site.preview.height} />
+<meta property="og:image:alt" content={site.preview.alt} />
 <meta name="twitter:card" content="summary_large_image" />
 
-<script type="application/ld+json" set:html={JSON.stringify(app)} />
+<StructuredData url={url} image={preview} />

@@ -1,0 +1,21 @@
+---
+import { site } from "../data/site.js";
+
+const { url, image } = Astro.props;
+
+const application = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: site.name,
+  url,
+  description: site.summary,
+  image,
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Any",
+  browserRequirements: "Requires JavaScript",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@type": "Person", ...site.author },
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(application)} />
